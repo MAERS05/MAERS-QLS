@@ -1,0 +1,1095 @@
+/* ==========================================================================
+   MAERS Schedule — 主框架与三层时间轴样式 (schedule.css)
+   依赖：../common/css/base.css, ../common/css/components.css
+   ========================================================================== */
+
+/* === 通用卡片页眉布局 === */
+.quadrant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.quadrant-header-right {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.goal-dates {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.68rem;
+}
+
+/* === Task Item (手账牛皮纸便签条：外框 3px → 内勾选框/按钮 2px) === */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 9px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-inline-start-width: 2px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.task-item[data-q="do"]        { border-left-color: var(--q-do); }
+.task-item[data-q="delegate"]  { border-left-color: var(--q-delegate); }
+.task-item[data-q="plan"]      { border-left-color: var(--q-plan); }
+.task-item[data-q="eliminate"] { border-left-color: var(--q-eliminate); }
+
+.task-item:hover {
+  border-color: var(--border);
+  background: var(--bg-hover);
+  box-shadow: var(--shadow-control);
+}
+
+.task-item[data-q="do"]:hover        { border-left-color: var(--q-do); }
+.task-item[data-q="delegate"]:hover  { border-left-color: var(--q-delegate); }
+.task-item[data-q="plan"]:hover      { border-left-color: var(--q-plan); }
+.task-item[data-q="eliminate"]:hover { border-left-color: var(--q-eliminate); }
+
+.task-item.done {
+  opacity: 0.55;
+}
+
+.task-item.done .task-title {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+/* 拖拽排序：跟随指针的实心纸卡（不透明）与完全隐藏的空白占位槽（无提前预览），手势保持一致的点击 pointer */
+.touch-drag-ghost,
+.task-item.touch-drag-ghost,
+.goal-card.touch-drag-ghost,
+.vision-card.touch-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-modal);
+  will-change: translate;
+  transition: box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.touch-drag-ghost.is-settling {
+  box-shadow: var(--shadow-card);
+}
+
+/* 权重高于 .timeline-swipe-row 的 position: relative，确保浮动卡片始终固定定位跟随指针 */
+.timeline-swipe-row.touch-drag-ghost {
+  position: fixed;
+  display: block;
+  overflow: visible;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.timeline-swipe-row.touch-drag-ghost > .timeline-swipe-panel {
+  display: none;
+}
+
+.timeline-swipe-row.touch-drag-ghost > .timeline-swipe-content {
+  width: 100%;
+  box-shadow: var(--shadow-modal);
+  transition: box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.timeline-swipe-row.touch-drag-ghost.is-settling > .timeline-swipe-content {
+  box-shadow: var(--shadow-card);
+}
+
+.timeline-swipe-row.dragging,
+.timeline-swipe-row.is-touch-source,
+.task-item.dragging,
+.goal-card.dragging,
+.vision-card.dragging,
+.task-item.is-touch-source,
+.goal-card.is-touch-source,
+.vision-card.is-touch-source {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 长按与按下时统一保持一致的点击光标 */
+.task-item:active,
+.goal-card:active,
+.vision-card:active {
+  cursor: pointer;
+}
+
+/* 拖拽进行中全局保持一致的点击光标 */
+body.is-touch-dragging,
+body.is-touch-dragging * {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-drag-ghost {
+    transition: none;
+  }
+}
+
+.task-check {
+  position: relative;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 0;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    transform var(--transition-press);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.task-check:hover {
+  background: var(--bg-hover);
+}
+
+.task-check::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--border-ink);
+  border-radius: 5px;
+  background: var(--card);
+}
+
+.task-check:active {
+  transform: scale(0.92);
+}
+
+.task-check.checked::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.task-check.checked::after {
+  content: '✓';
+  position: absolute;
+  color: var(--primary-foreground);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.task-title {
+  font-size: .92rem;
+  line-height: 1.45;
+  color: var(--text-main);
+  font-weight: 570;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.task-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.task-q-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 0;
+  flex-shrink: 0;
+  margin-top: 0.44em;
+}
+
+.task-q-indicator[data-q="do"]        { background: var(--q-do); }
+.task-q-indicator[data-q="delegate"]  { background: var(--q-delegate); }
+.task-q-indicator[data-q="plan"]      { background: var(--q-plan); }
+.task-q-indicator[data-q="eliminate"] { background: var(--q-eliminate); }
+
+.task-start-date {
+  color: var(--text-sub);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+}
+
+.task-deadline {
+  color: var(--warning);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+}
+
+.task-deadline.overdue {
+  color: var(--danger);
+}
+
+.task-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.task-item:hover .task-actions,
+.task-item:focus-within .task-actions,
+.timeline-swipe-row:focus-within .task-actions {
+  opacity: 1;
+}
+
+/* 无悬停能力的触屏设备（含大屏平板）默认常显操作按钮 */
+@media (hover: none) {
+  .task-actions {
+    opacity: 1;
+  }
+}
+
+/* === Timeline View & Sort Dropdown === */
+/* 视图显隐由 hidden 属性控制 */
+
+.view-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+
+.view-switch .btn {
+  min-width: 38px;
+  min-height: 35px;
+  padding: 4px 10px;
+  font: 550 .89rem var(--font);
+  white-space: nowrap;
+}
+
+.view-switch .btn:hover {
+  background: var(--bg-input-focus);
+}
+
+.view-switch .btn[aria-pressed="true"] {
+  background: var(--bg-switch-active);
+  color: var(--primary-foreground);
+  border: 1px solid transparent;
+  font-weight: 650;
+}
+
+/* 先按内容分配高度，空间不足时让超长列表在各自的分类内滚动。 */
+#view-timeline {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(9rem, max-content);
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.timeline-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  justify-self: start;
+  margin-bottom: 10px;
+}
+
+.timeline-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-control);
+  transition:
+    background-color var(--transition),
+    transform var(--transition-press),
+    box-shadow var(--transition-press);
+  line-height: 1.25;
+}
+
+.timeline-sort-btn:hover,
+.timeline-sort-btn[aria-expanded="true"] {
+  background: var(--bg-hover);
+  box-shadow: var(--shadow-ink);
+}
+
+.timeline-sort-btn:active {
+  box-shadow: var(--shadow-press);
+}
+
+.sort-btn-icon {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.sort-btn-caret {
+  flex: none;
+  font-size: 0.74rem;
+  color: var(--text-sub);
+  transition: transform var(--transition);
+}
+
+.timeline-sort-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.timeline-sort-btn[aria-expanded="true"] .sort-btn-caret {
+  transform: rotate(180deg);
+}
+
+.timeline-sort-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(280px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-modal);
+  padding: 6px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transform-origin: top right;
+  animation: qls-popover-in 0.16s var(--ease-out);
+}
+
+.sort-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  color: var(--text-main);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    transform var(--transition-press);
+}
+
+.sort-menu-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.sort-menu-item:active {
+}
+
+.sort-menu-item.active {
+  background: var(--muted);
+  color: var(--text-title);
+  border-color: transparent;
+  font-weight: 630;
+}
+
+.sort-item-check {
+  opacity: 0;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.sort-menu-item.active .sort-item-check {
+  opacity: 1;
+}
+
+.sort-menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sort-sub-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 2px;
+  padding: 6px 8px 7px;
+  background: var(--bg-input);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--primary);
+}
+
+.sort-sub-options.is-disabled {
+  opacity: 0.48;
+  filter: grayscale(0.75);
+  border-left-color: var(--border);
+}
+
+.sort-sub-label {
+  flex: none;
+  font-size: 0.72rem;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+.sort-sub-btn {
+  flex: 1 0 auto;
+  min-width: 0;
+  padding: 3px 4px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--transition),
+    background-color var(--transition),
+    border-color var(--transition),
+    transform var(--transition-press);
+  white-space: nowrap;
+}
+
+.sort-sub-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-ink);
+}
+
+.sort-sub-btn:active:not(:disabled) {
+}
+
+.sort-sub-btn:disabled {
+  cursor: not-allowed;
+}
+
+.sort-sub-btn.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--border-ink);
+}
+
+.timeline-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 0;
+  padding: 16px 13px 14px;
+  margin-bottom: 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.timeline-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.timeline-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 2px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.timeline-title {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--text-title);
+  font-size: 1.02rem;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 8px;
+}
+
+.timeline-icon {
+  font-size: 1.12rem;
+}
+
+.timeline-count {
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 560;
+  color: var(--text-sub);
+  background: var(--bg-input);
+  border: 1px solid transparent;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.timeline-list {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+  padding-inline: 0 4px;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.timeline-list > * {
+  flex-shrink: 0;
+}
+
+.timeline-inline-add {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-sub);
+  box-shadow: var(--surface-highlight);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    transform var(--transition-press),
+    box-shadow var(--transition-press);
+}
+
+.timeline-inline-add:hover {
+  background: var(--bg-hover);
+}
+
+.timeline-inline-add:active {
+  box-shadow: var(--shadow-press);
+}
+
+.timeline-inline-add.is-empty {
+  min-height: 126px;
+  flex-direction: column;
+  white-space: normal;
+  text-align: center;
+}
+
+.timeline-inline-add-icon {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+
+.timeline-inline-add-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline-inline-add-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.timeline-inline-add-hint {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+/* === Mid-tier goal card (手账目标纸卡：外框 4px → 内部进度条/按钮 2px) === */
+.goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  gap: 0;
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.goal-card > :where(div), .vision-card > :where(div) { padding-inline: 0; }
+
+.goal-card[data-q="do"]        { border-left-color: var(--q-do); }
+.goal-card[data-q="delegate"]  { border-left-color: var(--q-delegate); }
+.goal-card[data-q="plan"]      { border-left-color: var(--q-plan); }
+.goal-card[data-q="eliminate"] { border-left-color: var(--q-eliminate); }
+
+.goal-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.goal-title {
+  font-size: 0.92rem;
+  font-weight: 620;
+  color: var(--text-main);
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.goal-progress-bar {
+  height: 7px;
+  background: var(--muted);
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  transition: width 0.35s var(--ease-out);
+  background: var(--primary);
+}
+
+.goal-progress-text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  color: var(--text-sub);
+}
+
+.goal-subtasks {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.goal-subtask {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  color: var(--text-sub);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  min-height: 30px;
+  padding: 3px 0;
+}
+
+.subtask-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-ink);
+  border-radius: 4px;
+}
+.goal-subtask.done .subtask-check { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.goal-subtask.done .subtask-check::after { content: '✓'; font-size: .7rem; }
+
+.goal-subtask:hover {
+  color: var(--text-main);
+}
+
+.goal-subtask.done {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+/* === Long-tier vision card (手账愿景纸卡：外框 4px) === */
+.vision-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--kraft);
+  border-radius: var(--radius);
+  padding: 12px;
+  gap: 0;
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.vision-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.vision-title {
+  font-family: var(--font);
+  font-size: 0.98rem;
+  font-weight: 620;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.vision-desc {
+  font-size: 0.82rem;
+  color: var(--text-sub);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* === 桌面端：中期/长期卡片的操作按钮与拖拽手柄默认透明，hover/focus 后显示（触控端保持常显） === */
+@media (hover: hover) and (pointer: fine) {
+  .goal-card .quadrant-header-right .drag-handle,
+  .vision-card .quadrant-header-right .drag-handle {
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  .goal-card:hover .quadrant-header-right .drag-handle,
+  .goal-card:focus-within .quadrant-header-right .drag-handle,
+  .timeline-swipe-row:focus-within .goal-card .quadrant-header-right .drag-handle,
+  .vision-card:hover .quadrant-header-right .drag-handle,
+  .vision-card:focus-within .quadrant-header-right .drag-handle,
+  .timeline-swipe-row:focus-within .vision-card .quadrant-header-right .drag-handle {
+    opacity: 1;
+  }
+}
+
+/* === 时间轴条目：移动端双向滑动显露删除 & 桌面端右键菜单 === */
+.timeline-swipe-row {
+  position: relative;
+  display: block;
+}
+
+.timeline-swipe-row[data-q="do"]        { --swipe-delete-color: var(--q-do); }
+.timeline-swipe-row[data-q="delegate"]  { --swipe-delete-color: var(--q-delegate); }
+.timeline-swipe-row[data-q="plan"]      { --swipe-delete-color: var(--q-plan); }
+.timeline-swipe-row[data-q="eliminate"] { --swipe-delete-color: var(--q-eliminate); }
+
+.timeline-swipe-row:focus-visible {
+  outline: none;
+}
+
+/* 滚动轨道自身裁剪溢出，将键盘焦点环投影至前景纸卡 */
+.timeline-swipe-row:focus-visible > .timeline-swipe-content {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.timeline-swipe-panel {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .timeline-swipe-row {
+    display: grid;
+    grid-template-columns: max-content 100% max-content;
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: auto;
+    overscroll-behavior-y: chain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .timeline-swipe-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .timeline-swipe-row.is-swipe-ready {
+    scroll-behavior: smooth;
+  }
+
+  .timeline-swipe-row.is-touch-source {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .timeline-swipe-content {
+    scroll-snap-align: center;
+    scroll-initial-target: nearest;
+    min-width: 0;
+  }
+
+  .timeline-swipe-panel {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .timeline-swipe-leading {
+    scroll-snap-align: start;
+    padding-right: 6px;
+  }
+
+  .timeline-swipe-trailing {
+    scroll-snap-align: end;
+    padding-left: 6px;
+  }
+
+  .timeline-swipe-del {
+    min-width: 68px;
+    padding: 0 14px;
+    background: var(--swipe-delete-color, var(--danger));
+    color: #fffaf2;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-control);
+    font-family: var(--font);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      filter var(--transition),
+      transform var(--transition-press),
+      box-shadow var(--transition-press);
+  }
+
+  .timeline-swipe-row[data-tier="mid"] .timeline-swipe-del,
+  .timeline-swipe-row[data-tier="long"] .timeline-swipe-del {
+    border-radius: var(--radius);
+  }
+
+  .timeline-swipe-row[data-q="delegate"] .timeline-swipe-del {
+    color: #1c1916;
+  }
+
+  .timeline-swipe-del:active {
+    filter: brightness(0.93);
+    box-shadow: var(--shadow-press);
+  }
+}
+
+/* 右键菜单激活时高亮对应前景卡片 */
+.task-item.is-ctx-active {
+  border-color: var(--border-ink);
+  background: var(--bg-input-focus);
+  box-shadow: var(--shadow-control);
+}
+
+.goal-card.is-ctx-active,
+.vision-card.is-ctx-active {
+  border-color: var(--border-ink);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.timeline-ctx-anchor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  anchor-name: --timeline-ctx-anchor;
+}
+
+.timeline-ctx-popover {
+  min-width: 124px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-modal);
+  color: var(--text-main);
+  z-index: 120;
+  animation: qls-popover-in 0.14s var(--ease-out);
+}
+
+@supports (position-area: block-end span-inline-end) and (anchor-name: --timeline-ctx-anchor) {
+  .timeline-ctx-popover {
+    position: fixed;
+    inset: auto;
+    margin: 4px;
+    position-anchor: --timeline-ctx-anchor;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not ((position-area: block-end span-inline-end) and (anchor-name: --timeline-ctx-anchor)) {
+  .timeline-ctx-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+.timeline-ctx-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timeline-ctx-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    color var(--transition),
+    transform var(--transition-press);
+}
+
+.timeline-ctx-item:active {
+}
+
+.timeline-ctx-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* === 拖拽排序手柄（三横杠图标） === */
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  transition: color var(--transition), background-color var(--transition);
+  flex-shrink: 0;
+  font-size: 0;
+  line-height: 1;
+  touch-action: none; /* 彻底杜绝触控原生滚动抢占，保障手柄拖拽零竞态 */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.drag-handle:hover {
+  color: var(--text-main);
+  background: var(--bg-hover);
+}
+
+/* 三横杠用三条平行短线绘制 */
+.drag-handle-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  width: 12px;
+}
+
+.drag-handle-bar span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-sort-menu,
+  .timeline-ctx-popover {
+    animation: none;
+  }
+
+  .timeline-swipe-row.is-swipe-ready {
+    scroll-behavior: auto;
+  }
+
+  .goal-progress-fill,
+  .timeline-sort-btn,
+  .timeline-inline-add,
+  .task-check,
+  .sort-menu-item,
+  .sort-sub-btn,
+  .timeline-swipe-del,
+  .timeline-ctx-item {
+    transition: none;
+  }
+}

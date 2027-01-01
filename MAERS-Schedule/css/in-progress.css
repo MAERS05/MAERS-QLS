@@ -1,0 +1,709 @@
+/* ==========================================================================
+   MAERS Schedule — 「进行中」计时与量化联动板块样式 (in-progress.css)
+   风格：纸墨手账 (Paper & Ink Tactile Stationery)
+   ========================================================================== */
+
+/* 今日的计时区 */
+#view-inprogress {
+  container-type: inline-size;
+  position: relative;
+  /* 抽屉把手在卡片内纵向居中；160px 保证空状态和窄屏下它也完整位于标题操作行下方。 */
+  min-height: 160px;
+  overflow: clip;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.ip-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ip-history-actions .workspace-open-link { padding-inline: 9px; }
+#home-start-timer, #ip-history-date { color: var(--text-title); }
+
+/* 历史窗口的日期和关闭按钮固定在任务列表上方。 */
+.modal.ip-history-panel {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.ip-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ip-history-heading h2 {
+  flex: none;
+  margin-inline-end: auto;
+  white-space: nowrap;
+  color: var(--text-title);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.ip-history-dates { display: flex; align-items: center; gap: 2px; }
+#ip-history-date { gap: 6px; padding-inline: 10px; font-size: .88rem; white-space: nowrap; }
+.ip-date-compact { display: none; }
+#ip-history-close { color: var(--muted-foreground); }
+
+@container (max-width: 400px) {
+  #ip-history-date[data-other-year] .ip-date-full { display: none; }
+  #ip-history-date[data-other-year] .ip-date-compact { display: inline; }
+}
+
+@container (max-width: 350px) {
+  .ip-history-heading { gap: 2px; }
+  .ip-history-heading h2 { font-size: 1rem; }
+  .ip-history-dates { gap: 0; }
+  .ip-history-heading .btn[data-size="icon"] { width: clamp(30px, 12cqi, 40px); }
+  #ip-history-date { gap: 4px; padding-inline: 5px; font-size: .86rem; }
+  #ip-history-date .ui-icon { width: 16px; height: 16px; }
+  #ip-history-date[data-other-year] .ui-icon { display: none; }
+}
+
+@container (max-width: 250px) {
+  .ip-history-heading h2 { font-size: .9rem; }
+  .ip-history-heading .btn[data-size="icon"] { width: 28px; }
+  #ip-history-date { font-size: .8rem; padding-inline: 3px; }
+  #ip-history-date .ui-icon { display: none; }
+}
+
+#ip-history-list {
+  min-height: 0;
+  padding-top: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+#ip-history-list > .workspace-caption { text-align: center; padding-block: 24px; }
+
+/* 计时源只覆盖「进行中」，源表过长时在面板内滚动。 */
+.ip-sources-clip {
+  --ip-source-offset: 100%;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.ip-sources-clip:has(.ip-sources:not([inert])) {
+  --ip-source-offset: 0%;
+}
+
+.ip-sources {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-ink);
+  visibility: hidden;
+  transform: translateX(var(--ip-source-offset));
+  transition: transform 160ms ease-out, visibility 0s 160ms;
+}
+
+.ip-sources:not([inert]) {
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.ip-sources-clip.is-dragging .ip-sources {
+  visibility: visible;
+  transition: none;
+}
+
+/* 把手沿抽屉边缘移动，收起时靠右，展开后靠左。 */
+.ip-source-grip {
+  position: absolute;
+  top: 50%;
+  left: clamp(0px, calc(var(--ip-source-offset) - 12px), calc(100% - 24px));
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: left 160ms ease-out;
+}
+
+.ip-source-grip::before {
+  content: "";
+  width: 4px;
+  height: 34px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+
+.ip-sources-clip.is-dragging .ip-source-grip {
+  transition: none;
+}
+
+#view-inprogress > .workspace-card-heading,
+#home-timers { padding-right: 24px; }
+
+.ip-sources > .workspace-card-heading,
+#ip-sources-list { padding-left: 24px; }
+
+#ip-sources-list {
+  min-height: 0;
+  padding-bottom: 4px;
+  overflow-y: auto;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.ip-source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ip-source {
+  --ip-source-edit-size: 36px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--ip-color);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ip-color) 10%, var(--card));
+  transition: background-color var(--transition);
+  cursor: pointer;
+}
+
+.ip-source:hover { background: color-mix(in srgb, var(--ip-color) var(--hover-tint), var(--card)); }
+
+.btn.ip-source-start {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 64px;
+  min-height: calc(var(--ip-source-edit-size) + 8px);
+  padding: 8px calc(var(--ip-source-edit-size) + 7px) 8px 12px;
+  justify-content: flex-start;
+  gap: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: .9rem;
+  font-weight: 560;
+}
+
+.btn.ip-source-start:hover { background: transparent; }
+
+.ip-source-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ip-color);
+}
+
+.ip-source-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.btn.ip-source-edit {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 5px;
+  margin-block: auto;
+  width: var(--ip-source-edit-size);
+  height: var(--ip-source-edit-size);
+  min-width: var(--ip-source-edit-size);
+  min-height: var(--ip-source-edit-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  transition: color var(--transition), background-color var(--transition);
+}
+
+.ip-source-edit .ui-icon { width: 16px; height: 16px; }
+.btn.ip-source-edit:hover { color: var(--primary); background: var(--bg-hover); }
+
+@media (any-pointer: coarse) {
+  .ip-source { --ip-source-edit-size: 40px; }
+}
+
+#ip-add-source { margin-inline-end: auto; color: var(--text-title); }
+
+@media (max-width: 380px) {
+  #ip-add-modal .modal-actions { gap: 4px; }
+  #ip-add-modal .modal-actions .modal-btn { padding-inline: 7px; }
+}
+
+.ip-active-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ip-active-card {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ip-task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--ip-color);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ip-color) 10%, var(--card));
+  color: var(--foreground);
+  font-size: .9rem;
+  font-weight: 560;
+  transition: background-color var(--transition);
+}
+
+.ip-task-chip:hover {
+  background: color-mix(in srgb, var(--ip-color) var(--hover-tint), var(--card));
+}
+
+.ip-task-chip .ip-card-title {
+  flex: 0 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ip-task-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+.ip-task-detail-task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 10px;
+}
+
+.ip-task-detail-task .ip-card-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.modal.ip-task-detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ip-task-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ip-task-detail-heading h2 {
+  margin-inline-end: auto;
+  color: var(--text-title);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+#ip-task-detail-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 历史任务的名称、时长和心情各自独立。 */
+.ip-card.is-completed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 8px;
+  padding-block: 5px;
+}
+
+.ip-card.is-completed + .ip-card { border-top: 1px solid var(--border); }
+
+.ip-task-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ip-color);
+}
+
+.ip-task-dot.is-running { animation: ip-task-blink 1.2s ease-in-out infinite; }
+
+@keyframes ip-task-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .25; transform: scale(.72); }
+}
+
+.ip-card-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-main);
+  font: 600 .95rem var(--font);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.ip-timer-digits {
+  flex: none;
+  color: var(--text-title);
+  font: 650 1.1rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+button.ip-card-title,
+button.ip-timer-digits {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+button.ip-card-title { justify-self: start; max-width: 100%; }
+button.ip-timer-digits { min-width: 44px; padding-inline: 4px; }
+
+button.ip-card-title:hover,
+button.ip-timer-digits:hover { color: var(--primary); }
+
+.ip-actions.modal-actions {
+  flex: none;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.ip-btn {
+  min-height: 35px;
+  padding: 6px 11px;
+  font-size: .85rem;
+  font-weight: 560;
+}
+
+.ip-segments {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-segments li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-block: 7px;
+}
+
+.ip-segments li + li { border-top: 1px solid var(--border); }
+
+.ip-segment-number,
+.ip-segment-duration {
+  font-family: var(--font-mono);
+  font-size: .92rem;
+  font-weight: 600;
+}
+
+.ip-segment-period { text-align: center; }
+.ip-segment-duration { color: var(--text-main); text-align: right; white-space: nowrap; }
+
+/* 已结束卡片：心情展示与弹出选择器 */
+.ip-btn-mood {
+  min-width: 46px;
+  padding: 7px 10px;
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+.ip-btn-mood.has-mood { padding-block: 6px; }
+
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+  .ip-btn-mood:hover {
+    border-color: var(--border-ink);
+    color: var(--text-main);
+    background: var(--bg-hover);
+  }
+}
+
+.ip-mood-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  display: flex;
+  width: min(252px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-modal);
+  transform-origin: top right;
+  animation: qls-popover-in 0.16s var(--ease-out);
+}
+
+.ip-mood-opt {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-sub);
+  font-family: var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+  .ip-mood-opt:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+  }
+}
+
+.ip-mood-opt.active {
+  background: var(--primary-subtle);
+  border-color: var(--border-ink);
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.ip-mood-opt-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ip-mood-opt-label {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  line-height: 1.1;
+}
+
+/* 计时详情与历史任务的左侧操作 */
+.ip-btn-abandon,
+#ip-settle-delete {
+  margin-inline-end: auto;
+}
+
+.ip-settle-seg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 2px;
+  margin-bottom: 8px;
+}
+
+.ip-settle-seg-row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding-block: 6px;
+}
+
+.ip-settle-seg-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-sub);
+  min-width: 44px;
+  white-space: nowrap;
+}
+
+.ip-settle-time-input {
+  width: 74px;
+  min-width: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-ink);
+  border-radius: var(--radius-xs);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 4px 4px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.ip-settle-time-input:hover {
+  border-color: var(--primary);
+}
+
+.ip-settle-time-input:focus {
+  border-color: var(--border-focus);
+}
+
+.ip-settle-seg-sep {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.ip-settle-seg-dur {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ip-settle-seg-del {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.ip-settle-seg-del:hover {
+  color: var(--danger);
+}
+
+.ip-settle-add-seg {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-sub);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 7px;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    color var(--transition),
+    background-color var(--transition),
+    transform var(--transition-press);
+}
+
+.ip-settle-add-seg:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--bg-hover);
+}
+
+.ip-settle-add-seg:active {
+}
+
+.ip-settle-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ip-settle-total-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.ip-settle-total-button {
+  flex: none;
+  min-width: 100px;
+  background: var(--bg-card);
+  border-color: var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 6px 8px;
+}
+
+@media (max-width: 768px) {
+  .ip-history-heading .btn { min-height: 44px; }
+  .ip-task-chip { min-height: 44px; }
+  .ip-btn { min-height: 44px; }
+}
+
+@media (max-width: 420px) {
+  #view-inprogress > .workspace-card-heading { gap: 4px; }
+  .ip-history-actions .workspace-open-link { padding-inline: 6px; }
+}
+
+@media (max-width: 350px) {
+  .ip-timer-digits { font-size: 1rem; }
+  .ip-settle-seg-row { gap: 4px; }
+  .ip-settle-total-button { min-width: 90px; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-mood-menu {
+    animation: none;
+  }
+
+  .ip-task-dot.is-running { animation: none; }
+  .ip-sources,
+  .ip-source-grip,
+  .ip-btn,
+  .ip-settle-add-seg {
+    transition: none;
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "echo skip install",
+  "buildCommand": "npm run build",
+  "framework": null,
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/MAERS-Schedule", "destination": "/index.html#schedule", "permanent": false },
+    { "source": "/MAERS-Schedule/index.html", "destination": "/index.html#schedule", "permanent": false },
+    { "source": "/MAERS-QuantiLife", "destination": "/index.html#records", "permanent": false },
+    { "source": "/MAERS-QuantiLife/index.html", "destination": "/index.html#records", "permanent": false },
+    { "source": "/MAERS-QuantiLife/report.html", "destination": "/index.html#report", "permanent": false }
+  ]
+}

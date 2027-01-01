@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MAERS QLS</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="description" content="MAERS QLS：纸感记事本，用于时间规划、生活量化和记录回顾。" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#eeebe5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MAERS QLS" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="common/ui/app-icon.svg?v=3" sizes="any" />
+  <link rel="icon" type="image/x-icon" href="common/ui/icon.ico?v=4" sizes="16x16 20x20 24x24 28x28 32x32 36x36 40x40 44x44 48x48 56x56 64x64 72x72 80x80 88x88 96x96 128x128 256x256" />
+  <link rel="apple-touch-icon" href="common/ui/icon-192.png?v=4" sizes="192x192" />
+  <script src="common/js/theme-boot.js"></script>
+  <link rel="stylesheet" href="common/css/vendor/basecoat-nova.css" />
+  <link rel="stylesheet" href="common/css/base.css" />
+  <link rel="stylesheet" href="common/css/components.css" />
+  <link rel="stylesheet" href="common/css/portal.css" />
+  <link rel="stylesheet" href="MAERS-Schedule/css/schedule.css" />
+  <link rel="stylesheet" href="MAERS-Schedule/css/timeblock.css" />
+  <link rel="stylesheet" href="MAERS-Schedule/css/in-progress.css" />
+  <link rel="stylesheet" href="MAERS-Schedule/css/modals.css" />
+  <link rel="stylesheet" href="MAERS-Schedule/css/mobile.css" />
+  <link rel="stylesheet" href="MAERS-QuantiLife/css/app.css" />
+  <link rel="stylesheet" href="MAERS-QuantiLife/css/overlays.css" />
+  <link rel="stylesheet" href="MAERS-QuantiLife/css/mobile.css" />
+  <link rel="stylesheet" href="MAERS-QuantiLife/css/report.css" />
+  <link rel="stylesheet" href="common/css/workspace.css" />
+</head>
+
+<body>
+  <!-- 图标定义随页面一次加载，所有界面使用本页的符号。 -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="qls-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="qls-icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="qls-icon-plan" viewBox="0 0 24 24"><path d="M13 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5M8 8h8m-8 4h4"/><path d="m14 17 5-5 3 3-5 5-4 1z"/></symbol>
+    <symbol id="qls-icon-pencil" viewBox="0 0 24 24"><path d="M3 21l1-5L16.8 3.2a2.83 2.83 0 0 1 4 4L8 20zM15 5l4 4"/></symbol>
+    <symbol id="qls-icon-timeline" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 7v3m0 4v3m5-12h11m-11 7h8m-8 7h11"/></symbol>
+    <symbol id="qls-icon-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M12 6V3m-3 0h6m3 4 2-2m-8 9 3-3"/></symbol>
+    <symbol id="qls-icon-records" viewBox="0 0 24 24"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-10h6m-6 5h6m-6 5h4"/></symbol>
+    <symbol id="qls-icon-report" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M8 16v-5m5 5V7m5 9v-8"/></symbol>
+    <symbol id="qls-icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+    <symbol id="qls-icon-steps" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2c0 2-1.5 3.5-1.5 5.5S6 14 8 14s3.5-1.5 3.5-3.5S10 7 10 5a2 2 0 0 0-2-2zM16 10a2 2 0 0 0-2 2c0 2-1.5 3.5-1.5 5.5S14 21 16 21s3.5-1.5 3.5-3.5S18 14 18 12a2 2 0 0 0-2-2z"/></symbol>
+    <symbol id="qls-icon-moon" viewBox="0 0 24 24"><path d="M20.6 15.3A9 9 0 0 1 8.7 3.4 9 9 0 1 0 20.6 15.3z"/></symbol>
+    <symbol id="qls-icon-water" viewBox="0 0 24 24"><path d="M12 3C9 7 5 10.9 5 15a7 7 0 0 0 14 0c0-4.1-4-8-7-12z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="qls-icon-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="qls-icon-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="qls-icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="qls-icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="qls-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="qls-icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 2 4 0 .6 2.7 1.8.8 2.4-1.5 2.8 2.8-1.5 2.4.8 1.8L23 12l-2.1 1-.8 1.8 1.5 2.4-2.8 2.8-2.4-1.5-1.8.8L14 22h-4l-.6-2.7-1.8-.8-2.4 1.5-2.8-2.8 1.5-2.4-.8-1.8L1 12l2.7-1 .8-1.8L3 6.8 5.8 4l2.4 1.5 1.2-.8z"/></symbol>
+    <symbol id="qls-icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="qls-icon-diet" viewBox="0 0 24 24"><path d="M5 3v8m3-8v8m3-8v8c0 2-1 3-3 3s-3-1-3-3m3 3v7M18 3c-2 0-3 3-3 7v4h4m0-11v18"/></symbol>
+    <symbol id="qls-icon-trend" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16M6 15l4-4 4 3 6-7m-5 0h5v5"/></symbol>
+    <symbol id="qls-icon-mood" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></symbol>
+    <symbol id="qls-icon-book" viewBox="0 0 24 24"><path d="M12 6a6 6 0 0 0-5-2H3v15h4a6 6 0 0 1 5 2 6 6 0 0 1 5-2h4V4h-4a6 6 0 0 0-5 2zm0 0v15"/></symbol>
+    <symbol id="qls-icon-health" viewBox="0 0 24 24"><path d="M3.4 12a5 5 0 0 1 7-7L12 6.5 13.6 5a5 5 0 0 1 7 7l-8.6 8.6z"/><path d="M7 12h3l1-2 2 4 1-2h3"/></symbol>
+    <symbol id="qls-icon-work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-11 0v2h4v-2"/></symbol>
+    <symbol id="qls-icon-social" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3"/><path d="M4 21v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 4v2"/></symbol>
+    <symbol id="qls-icon-gamepad" viewBox="0 0 24 24"><path d="M6 7h12a4 4 0 0 1 4 4l.4 5a2.4 2.4 0 0 1-4.2 1.8L15 15H9l-3.2 2.8A2.4 2.4 0 0 1 1.6 16l.4-5a4 4 0 0 1 4-4zM6 10v4m-2-2h4m8-1h.01m3 2h.01"/></symbol>
+    <symbol id="qls-icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></symbol>
+    <symbol id="qls-icon-tasks" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 8 1 1 2-2m3 1h4m-10 5 1 1 2-2m3 1h4m-4 5h4"/></symbol>
+    <symbol id="qls-icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="qls-icon-save" viewBox="0 0 24 24"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h9V3M7 21v-8h10v8"/></symbol>
+  </svg>
+  <div class="workspace-shell">
+    <header class="workspace-topbar">
+      <a class="workspace-brand" href="#home" aria-label="QLS，返回今日">QLS</a>
+      <nav class="workspace-navigation" aria-label="主导航">
+        <a class="btn workspace-nav-link" data-variant="ghost" href="#home" data-app-link="home" aria-current="page"><svg class="nav-icon" aria-hidden="true"><use href="#qls-icon-home" /></svg><span>今日</span></a>
+        <a class="btn workspace-nav-link" data-variant="ghost" href="#timeblock" id="nav-timeblock" data-app-link="timeblock"><svg class="nav-icon" aria-hidden="true"><use href="#qls-icon-calendar" /></svg><span>规划表</span></a>
+        <a class="btn workspace-nav-link" data-variant="ghost" href="#timeline" id="nav-timeline" data-app-link="timeline"><svg class="nav-icon" aria-hidden="true"><use href="#qls-icon-timeline" /></svg><span>时间轴</span></a>
+        <a class="btn workspace-nav-link" data-variant="ghost" href="#records" id="nav-records" data-app-link="records"><svg class="nav-icon" aria-hidden="true"><use href="#qls-icon-records" /></svg><span>记录</span></a>
+        <a class="btn workspace-nav-link" data-variant="ghost" href="#report" id="nav-report" data-app-link="report"><svg class="nav-icon" aria-hidden="true"><use href="#qls-icon-report" /></svg><span>统计报告</span></a>
+      </nav>
+      <div class="workspace-actions">
+        <button type="button" class="btn workspace-data-button" data-variant="ghost" data-size="icon" id="workspace-data-open" title="数据管理" aria-label="数据管理" aria-haspopup="dialog" aria-controls="workspace-data-dialog">
+          <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-settings" /></svg>
+        </button>
+        <button type="button" class="btn workspace-theme" data-variant="ghost" data-size="icon" data-theme-toggle aria-label="切换主题"></button>
+      </div>
+    </header>
+    <main id="workspace-main" class="workspace-main">
+      <section class="workspace-page workspace-home" data-app-view="home" aria-labelledby="home-title">
+        <header class="workspace-heading workspace-today">
+          <h1 class="workspace-accessible-title" id="home-title" tabindex="-1">今日</h1>
+          <time id="home-date"></time>
+        </header>
+        <div class="workspace-overview">
+          <section class="card workspace-overview-card workspace-agenda-card" aria-labelledby="home-agenda-title">
+            <header class="workspace-card-heading">
+              <div><h2 id="home-agenda-title">今日安排</h2><p id="home-agenda-count" class="workspace-caption"></p></div>
+              <button type="button" class="btn workspace-open-link" data-variant="ghost" id="home-add-plan" aria-haspopup="dialog" aria-controls="tb-modal">添加安排</button>
+            </header>
+            <section class="workspace-card-content">
+              <div id="home-agenda-empty" class="workspace-empty workspace-caption"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-calendar" /></svg><p>今天还没有安排</p></div>
+              <div id="home-agenda" class="workspace-agenda" hidden></div>
+            </section>
+          </section>
+          <section class="card workspace-overview-card workspace-records-card" aria-labelledby="home-records-title">
+            <header class="workspace-card-heading">
+              <h2 id="home-records-title">
+                <button type="button" class="btn ql-record-btn" id="ql-record-btn" data-variant="ghost" title="查看今日记录" aria-haspopup="dialog" aria-controls="ql-record-panel">
+                  今日记录
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="20" x2="18" y2="9" />
+                    <line x1="12" y1="20" x2="12" y2="3" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
+                  <span class="ql-dot"></span>
+                </button>
+              </h2>
+              <a href="#records" class="btn workspace-open-link" data-variant="ghost" id="link-ql">打开记录</a>
+            </header>
+            <section class="workspace-card-content">
+              <dl class="workspace-metrics">
+                <div><dt><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-steps" /></svg>步数</dt><dd id="home-steps">—</dd></div>
+                <div><dt><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-moon" /></svg>睡眠</dt><dd id="home-sleep">—</dd></div>
+                <div><dt><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-water" /></svg>饮水</dt><dd id="home-water">—</dd></div>
+              </dl>
+            </section>
+          </section>
+          <section id="view-inprogress" class="card workspace-overview-card" aria-label="进行中和计时源，左右滑动切换" tabindex="0" aria-keyshortcuts="ArrowRight ArrowLeft">
+            <header class="workspace-card-heading">
+              <h2 id="home-timers-title">进行中</h2>
+              <div class="ip-history-actions">
+                <button type="button" class="btn workspace-open-link" id="ip-history-toggle" data-variant="ghost" aria-haspopup="dialog" aria-controls="ip-history-modal">历史</button>
+                <button type="button" class="btn workspace-open-link" id="home-start-timer" data-variant="ghost" aria-haspopup="dialog" aria-controls="ip-add-modal">开始计时</button>
+              </div>
+            </header>
+            <div class="workspace-card-content" id="home-timers">
+              <p class="workspace-caption" hidden>当前没有进行中的任务</p>
+              <div class="ip-active-list"></div>
+            </div>
+            <div class="ip-sources-clip">
+              <section class="ip-sources" id="ip-sources-panel" aria-labelledby="ip-sources-heading" inert>
+                <header class="workspace-card-heading">
+                  <h2 id="ip-sources-heading">计时源</h2>
+                </header>
+                <div class="workspace-card-content" id="ip-sources-list">
+                  <p class="workspace-caption" hidden>添加为源的任务显示在这里</p>
+                  <ul class="ip-source-list"></ul>
+                </div>
+              </section>
+              <span class="ip-source-grip" aria-hidden="true"></span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="workspace-page workspace-schedule" data-app-view="schedule" aria-labelledby="schedule-title" hidden>
+        <h1 class="workspace-accessible-title" id="schedule-title" tabindex="-1">规划表</h1>
+        <!-- ========== Timeline View ========== -->
+        <section id="view-timeline" aria-labelledby="nav-timeline" hidden>
+          <div class="view-switch timeline-toolbar" id="timeline-tiers" role="group" aria-label="时间轴分类" hidden>
+            <button type="button" class="btn" data-variant="ghost" aria-controls="timeline-short" aria-pressed="true">短期</button>
+            <button type="button" class="btn" data-variant="ghost" aria-controls="timeline-mid" aria-pressed="false">中期</button>
+            <button type="button" class="btn" data-variant="ghost" aria-controls="timeline-long" aria-pressed="false">长期</button>
+          </div>
+          <div class="timeline-sort-menu" id="timeline-sort-menu" role="group" aria-label="排序方式" popover="manual" hidden>
+            <button type="button" class="sort-menu-item active btn" data-sort-mode="manual" aria-pressed="true" data-variant="ghost">
+              <span>手动拖拽排序</span>
+              <span class="sort-item-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="sort-menu-item btn" data-sort-mode="title" aria-pressed="false" data-variant="ghost" hidden>
+              <span>按名称排序</span>
+              <span class="sort-item-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="sort-menu-item btn" data-sort-mode="startDate" aria-pressed="false" data-variant="ghost">
+              <span>按开始时间（早→晚）</span>
+              <span class="sort-item-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="sort-menu-item btn" data-sort-mode="deadline" aria-pressed="false" data-variant="ghost">
+              <span>按截止时间（早→晚）</span>
+              <span class="sort-item-check" aria-hidden="true">✓</span>
+            </button>
+            <div class="sort-menu-group">
+              <button type="button" class="sort-menu-item btn" data-sort-mode="quadrant" aria-pressed="false" data-variant="ghost">
+                <span>按重要紧急程度排序</span>
+                <span class="sort-item-check" aria-hidden="true">✓</span>
+              </button>
+              <div class="sort-sub-options" id="timeline-sort-sub" role="group" aria-label="同等级内二级排序">
+                <span class="sort-sub-label">（可选）</span>
+                <button type="button" class="sort-sub-btn active btn" data-sub-sort="none" aria-pressed="true" data-variant="ghost">无</button>
+                <button type="button" class="sort-sub-btn btn" data-sub-sort="startDate" aria-pressed="false" data-variant="ghost">按开始时间</button>
+                <button type="button" class="sort-sub-btn btn" data-sub-sort="deadline" aria-pressed="false" data-variant="ghost">按截止时间</button>
+              </div>
+            </div>
+          </div>
+
+          <section class="card timeline-section" id="timeline-short" aria-labelledby="short-heading">
+            <div class="timeline-header">
+              <h2 class="timeline-title" id="short-heading">
+                <svg class="ui-icon timeline-icon" width="20" height="20" aria-hidden="true"><use href="#qls-icon-tasks" /></svg> 短期待办
+                <span class="badge timeline-count" data-variant="secondary" id="short-count">0</span>
+              </h2>
+            </div>
+            <div class="timeline-list" id="short-list" data-tier="short"></div>
+          </section>
+
+          <section class="card timeline-section" id="timeline-mid" aria-labelledby="mid-heading">
+            <div class="timeline-header">
+              <h2 class="timeline-title" id="mid-heading">
+                <svg class="ui-icon timeline-icon" width="22" height="22" aria-hidden="true"><use href="#qls-icon-target" /></svg> 中期目标
+                <span class="badge timeline-count" data-variant="secondary" id="mid-count">0</span>
+              </h2>
+            </div>
+            <div class="timeline-list" id="mid-list" data-tier="mid"></div>
+          </section>
+
+          <section class="card timeline-section" id="timeline-long" aria-labelledby="long-heading">
+            <div class="timeline-header">
+              <h2 class="timeline-title" id="long-heading">
+                <svg class="ui-icon timeline-icon" width="20" height="20" aria-hidden="true"><use href="#qls-icon-trend" /></svg> 长期愿景
+                <span class="badge timeline-count" data-variant="secondary" id="long-count">0</span>
+              </h2>
+            </div>
+            <div class="timeline-list" id="long-list" data-tier="long"></div>
+          </section>
+          <div class="tb-detail-tip" id="timeline-detail-tip" role="tooltip" hidden></div>
+          <div class="timeline-ctx-anchor" id="timeline-ctx-anchor" aria-hidden="true"></div>
+          <div class="timeline-ctx-popover" id="timeline-ctx-menu" popover="auto" hidden>
+            <div class="timeline-ctx-group" focusgroup="menu nomemory" aria-label="时间轴条目操作">
+              <button type="button" class="timeline-ctx-item timeline-ctx-del btn" id="timeline-ctx-del" data-variant="destructive">
+                <span class="timeline-ctx-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </span>
+                <span class="timeline-ctx-label">删除</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== Time Block View ========== -->
+        <section id="view-timeblock" aria-labelledby="nav-timeblock" hidden></section>
+
+      </section>
+
+      <section class="workspace-page workspace-records" data-app-view="records" aria-labelledby="records-title" hidden>
+        <header class="workspace-records-heading">
+          <h1 class="workspace-accessible-title" id="records-title" tabindex="-1">量化记录</h1>
+          <nav class="date-nav" id="records-date-nav" aria-label="日期切换">
+            <button class="btn" type="button" id="prev-day" title="前一天" aria-label="前一天" data-variant="ghost"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-chevron-left" /></svg></button>
+            <button type="button" class="date-display btn" id="date-display" aria-haspopup="dialog" title="选择日期" data-variant="ghost"><span id="record-date-full"></span><span id="record-date-short" aria-hidden="true"></span></button>
+            <button class="btn" type="button" id="next-day" title="后一天" aria-label="后一天" data-variant="ghost"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-chevron-right" /></svg></button>
+          </nav>
+          <div class="record-toolbar-actions" id="record-toolbar-actions">
+            <span id="record-save-status" role="status" data-state="idle"></span>
+            <button type="button" class="exp-btn btn" id="exp-open-btn" aria-haspopup="dialog" aria-label="编辑期望" title="编辑期望" data-variant="ghost"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-plan" /></svg><span class="record-tool-label">期望</span></button>
+            <button type="button" class="save-btn btn" id="save-btn" title="保存数据" aria-label="保存数据" data-variant="outline"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-save" /></svg><span class="record-tool-label">保存</span></button>
+          </div>
+        </header>
+        <div class="record-sections">
+          <!-- ====== 基础指标：步数 / 睡眠 / 饮水 ====== -->
+          <section class="record-section" id="section-basics" aria-labelledby="basics-title">
+            <h2 class="record-section-title" id="basics-title">基础指标</h2>
+            <div class="record-section-body metric-row">
+              <div class="metric-entry">
+                <label class="metric-label" for="input-steps"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-steps" /></svg>步数(步)</label>
+                <input class="input" type="number" id="input-steps" min="0" inputmode="numeric" />
+              </div>
+              <div class="metric-entry">
+                <label class="metric-label" for="input-sleep"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-moon" /></svg>睡眠(小时)</label>
+                <input class="input" type="number" id="input-sleep" min="0" max="24" step="0.5" inputmode="decimal" />
+              </div>
+              <div class="metric-entry">
+                <label class="metric-label" for="input-water"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-water" /></svg>饮水(mL)</label>
+                <input class="input" type="number" id="input-water" min="0" step="100" inputmode="numeric" />
+              </div>
+            </div>
+          </section>
+
+          <!-- ====== 饮食记录 ====== -->
+          <section class="record-section" id="section-diet" aria-labelledby="diet-title">
+            <h2 class="record-section-title" id="diet-title">饮食记录</h2>
+            <p class="food-empty" id="food-empty">还没有饮食记录</p>
+            <button type="button" class="add-btn btn" id="add-food-btn" data-variant="ghost" aria-haspopup="dialog" aria-controls="food-editor-dialog"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-plus" /></svg>添加食物</button>
+            <div class="record-section-body">
+              <div class="food-header" id="food-header" aria-hidden="true" hidden>
+                <span>食物名称</span>
+                <span>碳水 g</span>
+                <span>蛋白 g</span>
+                <span>脂肪 g</span>
+                <span>热量 kcal</span>
+                <span></span>
+              </div>
+              <div class="food-list" id="food-list"></div>
+              <div class="diet-footer">
+                <div class="diet-summary" id="diet-summary" aria-label="饮食合计" hidden>
+                  <div class="diet-summary-item sum-carb"><span class="sum-label">碳水</span><strong class="sum-value" id="sum-carb">0</strong><span class="sum-unit">g</span></div>
+                  <div class="diet-summary-item sum-protein"><span class="sum-label">蛋白质</span><strong class="sum-value" id="sum-protein">0</strong><span class="sum-unit">g</span></div>
+                  <div class="diet-summary-item sum-fat"><span class="sum-label">脂肪</span><strong class="sum-value" id="sum-fat">0</strong><span class="sum-unit">g</span></div>
+                  <div class="diet-summary-item sum-cal"><span class="sum-label">热量</span><strong class="sum-value" id="sum-cal">0</strong><span class="sum-unit">kcal</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ====== 时间分配 ====== -->
+          <section class="record-section" id="section-time" aria-labelledby="time-title">
+            <h2 class="record-section-title" id="time-title">时间分配</h2>
+            <div class="record-section-body">
+              <div class="record-time-tools">
+                <label class="ui-switch-wrapper">
+                  <input type="checkbox" id="td-fusion-toggle" class="visually-hidden-input" role="switch" />
+                  <span class="ui-switch" aria-hidden="true"></span>
+                  <span>算入并行事项</span>
+                </label>
+                <div class="record-time-actions">
+                  <button type="button" id="td-open-btn" class="btn" aria-haspopup="dialog" aria-controls="time-detail-overlay" data-variant="ghost">标签库</button>
+                </div>
+              </div>
+              <ul class="time-grid" aria-label="分类时长">
+              <li class="time-slot" data-key="basic">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-home" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">生活类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-basic">—</span>
+                </span>
+              </li>
+              <li class="time-slot" data-key="health">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-health" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">身心类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-health">—</span>
+                </span>
+              </li>
+              <li class="time-slot" data-key="learn">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-book" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">学习类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-learn">—</span>
+                </span>
+              </li>
+              <li class="time-slot" data-key="career">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-work" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">事业类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-career">—</span>
+                </span>
+              </li>
+              <li class="time-slot" data-key="social">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-social" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">人际类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-social">—</span>
+                </span>
+              </li>
+              <li class="time-slot" data-key="entertainment">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-gamepad" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">娱乐类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-entertainment">—</span>
+                </span>
+              </li>
+              <li class="time-slot" data-key="waste">
+                <span class="slot-emoji" aria-hidden="true"><svg class="ui-icon" width="24" height="24" aria-hidden="true"><use href="#qls-icon-trash" /></svg></span>
+                <span class="slot-body">
+                  <span class="slot-label">冗杂类</span>
+                  <span class="slot-summary is-empty" id="slot-summary-waste">—</span>
+                </span>
+              </li>
+              </ul>
+              <div class="time-total" id="time-total" aria-live="polite">已分配 <span>0m</span> / 24h</div>
+            </div>
+          </section>
+
+          <!-- ====== 心情 ====== -->
+          <section class="record-section" id="section-mood" aria-labelledby="mood-title">
+            <h2 class="record-section-title" id="mood-title">心情</h2>
+            <div class="record-section-body record-mood-body">
+            <div class="mood-selector" id="mood-selector" role="radiogroup" aria-labelledby="mood-title">
+              <button type="button" class="mood-btn btn" data-mood="great" role="radio" aria-checked="false" aria-label="很开心，2 分" data-variant="ghost">
+                <span class="mood-emoji" aria-hidden="true"><img src="MAERS-QuantiLife/ui/great.svg" width="28" height="28" alt="" /></span>
+                <span class="mood-label">2</span>
+              </button>
+              <button type="button" class="mood-btn btn" data-mood="good" role="radio" aria-checked="false" aria-label="开心，1 分" data-variant="ghost">
+                <span class="mood-emoji" aria-hidden="true"><img src="MAERS-QuantiLife/ui/good.svg" width="28" height="28" alt="" /></span>
+                <span class="mood-label">1</span>
+              </button>
+              <button type="button" class="mood-btn btn" data-mood="okay" role="radio" aria-checked="false" aria-label="一般，0 分" data-variant="ghost">
+                <span class="mood-emoji" aria-hidden="true"><img src="MAERS-QuantiLife/ui/okay.svg" width="28" height="28" alt="" /></span>
+                <span class="mood-label">0</span>
+              </button>
+              <button type="button" class="mood-btn btn" data-mood="bad" role="radio" aria-checked="false" aria-label="不开心，负1 分" data-variant="ghost">
+                <span class="mood-emoji" aria-hidden="true"><img src="MAERS-QuantiLife/ui/bad.svg" width="28" height="28" alt="" /></span>
+                <span class="mood-label">-1</span>
+              </button>
+              <button type="button" class="mood-btn btn" data-mood="terrible" role="radio" aria-checked="false" aria-label="很不开心，负2 分" data-variant="ghost">
+                <span class="mood-emoji" aria-hidden="true"><img src="MAERS-QuantiLife/ui/terrible.svg" width="28" height="28" alt="" /></span>
+                <span class="mood-label">-2</span>
+              </button>
+            </div>
+            <div class="mood-note">
+              <textarea class="textarea" id="mood-note" rows="2" aria-label="心情备注" placeholder="写下想说的话..."></textarea>
+            </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="workspace-page workspace-report" data-app-view="report" aria-labelledby="report-title" hidden>
+        <h1 class="workspace-accessible-title" id="report-title" tabindex="-1">统计报告</h1>
+        <!-- 自定义时段 -->
+        <div class="card range-picker">
+          <div class="range-inputs" id="range-inputs">
+            <input class="input" type="text" id="range-start" readonly title="选择开始日期" aria-label="开始日期" />
+            <span class="range-sep" aria-hidden="true">—</span>
+            <input class="input" type="text" id="range-end" readonly title="选择结束日期" aria-label="结束日期" />
+          </div>
+          <div class="range-presets" role="group" aria-label="时段预设">
+            <button type="button" class="preset-btn active btn" data-preset="1" aria-pressed="true" data-variant="ghost">今天</button>
+            <button type="button" class="preset-btn btn" data-preset="7" aria-pressed="false" data-variant="ghost">近7天</button>
+            <button type="button" class="preset-btn btn" data-preset="14" aria-pressed="false" data-variant="ghost">近14天</button>
+            <button type="button" class="preset-btn btn" data-preset="30" aria-pressed="false" data-variant="ghost">近30天</button>
+            <button type="button" class="preset-btn btn" data-preset="90" aria-pressed="false" data-variant="ghost">近90天</button>
+            <button type="button" class="preset-btn btn" data-preset="180" aria-pressed="false" data-variant="ghost">近半年</button>
+            <button type="button" class="preset-btn btn" data-preset="365" aria-pressed="false" data-variant="ghost">近一年</button>
+            <button type="button" class="preset-btn btn" data-preset="all" aria-pressed="false" data-variant="ghost">全部</button>
+          </div>
+
+          <span id="report-record-days" role="status"></span>
+          <div class="accordion report-chart-options">
+            <details>
+              <summary>图表设置<svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-chevron-right" /></svg></summary>
+              <div class="chart-controls">
+                <div class="ctrl-item">
+                  <label class="ctrl-label" for="ctrl-precision">统计精度</label>
+                  <div class="ctrl-input-wrap">
+                    <button type="button" class="ctrl-step btn" id="precision-dec" aria-label="降低统计精度" data-variant="ghost">−</button>
+                    <input class="ctrl-num input" id="ctrl-precision" type="number" value="1" min="1" max="30" />
+                    <button type="button" class="ctrl-step btn" id="precision-inc" aria-label="提高统计精度" data-variant="ghost">+</button>
+                  </div>
+                  <span class="ctrl-unit">天/点</span>
+                </div>
+                <div class="ctrl-item">
+                  <label class="ctrl-label" for="ctrl-density">统计密度</label>
+                  <div class="ctrl-input-wrap">
+                    <button type="button" class="ctrl-step btn" id="density-dec" aria-label="降低统计密度" data-variant="ghost">−</button>
+                    <input class="ctrl-num input" id="ctrl-density" type="number" value="7" min="7" />
+                    <button type="button" class="ctrl-step btn" id="density-inc" aria-label="提高统计密度" data-variant="ghost">+</button>
+                  </div>
+                  <span class="ctrl-unit">点/页</span>
+                </div>
+                <button type="button" class="ctrl-reset btn" id="ctrl-reset" data-variant="outline">重置</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- 报告内容 -->
+        <div id="report-content"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal-dialog" id="workspace-data-dialog" aria-labelledby="workspace-data-title">
+    <section class="workspace-data-panel">
+      <div class="workspace-card-heading">
+        <h2 id="workspace-data-title">数据管理</h2>
+        <button type="button" class="header-icon-btn btn" id="workspace-data-close" aria-label="关闭数据管理" data-variant="ghost" data-size="icon">×</button>
+      </div>
+      <div class="workspace-data-row">
+        <div><h3>全部数据</h3><p id="backup-status" class="workspace-caption">上次导出备份: 从未</p></div>
+        <div class="workspace-row-actions">
+          <button type="button" class="workspace-data-button btn" id="qls-import-btn" aria-label="导入全局数据" data-variant="outline">导入</button>
+          <button type="button" class="workspace-data-button btn" id="qls-export-btn" aria-label="导出全局备份" data-variant="outline">导出</button>
+        </div>
+      </div>
+      <div class="workspace-data-row">
+        <label for="startup-page">启动默认页面</label>
+        <select class="select" id="startup-page"></select>
+      </div>
+      <footer class="workspace-data-footer">
+        <button type="button" class="workspace-data-button btn" id="project-guide-btn" aria-haspopup="dialog" aria-controls="project-guide-dialog" data-variant="outline">使用说明</button>
+        <button type="button" class="workspace-data-button workspace-primary btn" id="qls-transfer-btn" aria-haspopup="dialog" aria-controls="device-transfer-dialog" data-variant="primary">设备互传</button>
+      </footer>
+    </section>
+  </dialog>
+
+  <dialog class="modal-dialog" id="device-transfer-dialog" aria-labelledby="device-transfer-title" aria-describedby="transfer-description">
+    <section class="transfer-panel">
+      <header class="transfer-head">
+        <h2 id="device-transfer-title">设备互传</h2>
+        <button type="button" class="transfer-close btn" id="transfer-close" aria-label="关闭设备互传" data-variant="ghost" data-size="icon">×</button>
+      </header>
+      <p class="transfer-description" id="transfer-description">两台设备连接同一局域网，配对后直接传送数据。传输期间保持页面打开。</p>
+      <div class="transfer-roles" role="group" aria-label="配对方式">
+        <button class="btn" type="button" data-transfer-mode="public" aria-pressed="true" data-variant="ghost">设备配对</button>
+        <button class="btn" type="button" data-transfer-mode="code" aria-pressed="false" data-variant="ghost">连接码配对</button>
+      </div>
+      <div class="transfer-roles" role="group" aria-label="本机的传输方向">
+        <button class="btn" type="button" data-transfer-role="send" aria-pressed="true" data-variant="ghost">发送本机数据</button>
+        <button class="btn" type="button" data-transfer-role="receive" aria-pressed="false" data-variant="ghost">接收其他设备</button>
+      </div>
+      <div id="transfer-pairing">
+        <div id="transfer-public-panel">
+          <p class="transfer-instruction">首次连接请用配对码，之后可点击已配对设备表里的设备直接进行配对。</p>
+          <div class="transfer-field"><label for="transfer-public-name">本机名称</label><div class="transfer-actions"><input class="input" id="transfer-public-name" maxlength="40" autocomplete="off"><button type="button" class="transfer-copy btn" id="transfer-public-rename" data-variant="ghost">保存名称</button></div></div>
+          <div id="transfer-public-local" hidden><p class="transfer-instruction">在另一台设备输入配对码</p><output class="transfer-short-code" id="transfer-public-local-code"></output></div>
+          <div class="transfer-field" id="transfer-public-remote-field"><label for="transfer-public-remote-code">对方的配对码</label><div class="transfer-actions"><input class="input" id="transfer-public-remote-code" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" autocomplete="off"><button type="button" class="transfer-button btn" id="transfer-public-connect" data-variant="primary">连接</button></div></div>
+          <div class="transfer-preview" id="transfer-public-request" hidden><p id="transfer-public-request-name"></p><div class="transfer-actions"><button type="button" class="transfer-button btn" id="transfer-public-cancel" data-variant="outline">取消</button><button type="button" class="transfer-button transfer-primary btn" id="transfer-public-approve" data-variant="primary">确认配对</button></div></div>
+          <div class="transfer-field"><p class="transfer-instruction">已配对设备</p><p id="transfer-public-empty" class="transfer-instruction">还没有配对设备。</p><div id="transfer-public-devices"></div></div>
+        </div>
+        <div id="transfer-code-panel" hidden>
+        <p class="transfer-instruction" id="transfer-instruction"></p>
+        <div class="transfer-field" id="transfer-local-field" hidden>
+          <div class="transfer-label-row"><label for="transfer-local-code" id="transfer-local-label">本机连接码</label><button type="button" class="transfer-copy btn" id="transfer-copy" data-variant="ghost">复制</button></div>
+          <textarea class="textarea" id="transfer-local-code" rows="3" readonly spellcheck="false" aria-describedby="transfer-instruction"></textarea>
+        </div>
+        <div class="transfer-field" id="transfer-remote-field" hidden>
+          <label for="transfer-remote-code" id="transfer-remote-label">粘贴对方的应答码</label>
+          <textarea class="textarea" id="transfer-remote-code" rows="3" maxlength="65536" spellcheck="false" autocomplete="off"></textarea>
+          <button type="button" class="transfer-button btn" id="transfer-connect" data-variant="outline">连接</button>
+        </div>
+        </div>
+      </div>
+      <p class="transfer-status" id="transfer-status" role="status" aria-live="polite"></p>
+      <progress id="transfer-progress" max="100" value="0" aria-label="传输进度" hidden></progress>
+      <button type="button" class="transfer-button transfer-primary btn" id="transfer-send" hidden data-variant="primary">发送本机数据</button>
+      <div class="transfer-preview" id="transfer-preview" hidden>
+        <p id="transfer-summary"></p>
+        <div class="data-mode-field">
+          <label for="transfer-data-mode">数据处理方式</label>
+          <select class="select" id="transfer-data-mode">
+            <option value="replace">替换</option>
+            <option value="merge-skip">合并（跳过冲突部分）</option>
+            <option value="merge-overwrite">合并（覆盖冲突部分）</option>
+          </select>
+        </div>
+        <div class="transfer-actions">
+          <button type="button" class="transfer-button btn" id="transfer-reject" data-variant="outline">取消接收</button>
+          <button type="button" class="transfer-button transfer-primary btn" id="transfer-accept" data-variant="primary">备份并替换</button>
+        </div>
+      </div>
+      <footer class="transfer-actions transfer-footer">
+        <button type="button" class="transfer-button btn" id="transfer-restart" data-variant="outline">重新配对</button>
+        <button type="button" class="transfer-button btn" id="transfer-public-retry" data-variant="outline">重连服务</button>
+        <button type="button" class="transfer-copy btn" id="transfer-restore" hidden data-variant="ghost">恢复上次导入或接收前的数据</button>
+      </footer>
+    </section>
+  </dialog>
+
+  <dialog class="project-guide-dialog" id="project-guide-dialog" aria-labelledby="project-guide-title">
+    <article class="project-guide-panel">
+      <header class="project-guide-header">
+        <div>
+          <h2 id="project-guide-title">项目使用说明</h2>
+        </div>
+        <button type="button" class="project-guide-close btn" data-guide-close aria-label="关闭使用说明" data-variant="ghost">×</button>
+      </header>
+
+      <section class="project-guide-section project-guide-notice" aria-label="重要使用提示">
+        <p><strong>重要：</strong>请仅在一个标签页中编辑数据。修改并保存后，请刷新其他已打开的标签页，再继续操作,避免数据出现问题。</p>
+      </section>
+
+      <section class="project-guide-section">
+        <h3>项目简介</h3>
+        <p>MAERS QLS 是个人时间规划与生活记录工具，由 Schedule 和 QuantiLife 两部分组成。可以分别使用，也可以通过活动类别和计时记录让计划与实际回顾相互衔接。</p>
+      </section>
+
+      <section class="project-guide-section">
+        <h3>Schedule｜时间规划</h3>
+        <ul>
+          <li><strong>规划表：</strong>在「周」「月」「年」「模板」之间切换。月历或年历点日期可看当天清单。今日和规划表都支持长按安排查看备注。</li>
+          <li><strong>添加和修改安排：</strong>今日添加的安排固定在当天。规划表从所选日期开始，可选择多个日期或设置重复规则。点已有安排即可修改。</li>
+          <li><strong>时间轴：</strong>电脑从上到下显示短期待办、中期目标、长期愿景。手机在「短期」「中期」「长期」之间切换。各分类标题右侧可单独设置排序。</li>
+          <li><strong>计时：</strong>在今日点「开始计时」填写任务，从标签库点选关联标签。点「添加为源」可保存任务。在「进行中」向左滑出计时源，点名称开始计时，点编辑图标可修改或删除计时源，向右滑可收起。点任务查看计时详情。结束后在「历史」点任务名可修改名称、分类和标签，也可删除任务。点时长打开「调整时长」，再点总时长或分段时间使用滚轮。点右侧的心情可单独标记。</li>
+          <li><strong>模板：</strong>在模板视图点名称可创建、切换或重命名模板。点「添加安排」编排日程，记录页的时间分配期望也会随之切换。在「期望」里点「同步模板」可重新套用当前模板的时间分配。</li>
+        </ul>
+      </section>
+
+      <section class="project-guide-section">
+        <h3>QuantiLife｜生活量化</h3>
+        <ul>
+          <li>填写步数、睡眠、饮水、饮食和心情后，点右上角「保存」写入所选日期。切换页面或日期时会保留输入，刷新或关闭前请先保存。</li>
+          <li>在「标签库」点标签上的铅笔可改名、换分类或删除标签。名称和分类都相同的标签会自动合并。修改或删除标签会改变统计数据。</li>
+          <li>在「期望」里填写食物清单，列表上方会自动汇总碳水、蛋白质、脂肪和热量。</li>
+          <li>从主导航打开统计报告，查看数据汇总和趋势。</li>
+        </ul>
+      </section>
+
+      <section class="project-guide-section">
+        <h3>数据与设置</h3>
+        <ul>
+          <li><strong>联动：</strong>Schedule 完成的计时活动可同步到 QuantiLife；当前自定义模板也会自动更新量化时间分配。“默认”只作占位，需要先在 Schedule 创建自定义模板。</li>
+          <li><strong>备份：</strong>在「数据管理」导入或导出全项目备份。建议定期导出并妥善保存文件。</li>
+          <li><strong>启动默认页面：</strong>在「数据管理」里选择下次打开应用时显示的页面。</li>
+          <li><strong>设备互传：</strong>在「数据管理」点「设备互传」。首次用短码添加设备，双方确认后记住设备，以后双方打开互传页即可点击设备重连。也可使用连接码配对。接收端确认单向覆盖，覆盖前自动保留恢复副本。</li>
+          <li>
+            <strong>主题：</strong>顶部按钮支持三种模式循环切换：
+            <ul>
+              <li><strong>跟随系统</strong>（屏幕图标）</li>
+              <li><strong>深色模式</strong>（月亮图标）</li>
+              <li><strong>浅色模式</strong>（太阳图标）</li>
+            </ul>
+          </li>
+          <li><strong>本地数据：</strong>记录保存在当前浏览器中；清理浏览器数据或更换设备前，请先导出备份。</li>
+        </ul>
+      </section>
+
+      <footer class="project-guide-footer">
+        <button type="button" class="project-guide-done btn" data-guide-close data-variant="ghost">知道了</button>
+      </footer>
+    </article>
+  </dialog>
+
+  <!-- ========== Task Modal ========== -->
+  <dialog class="modal-dialog" id="task-modal" aria-labelledby="modal-title">
+    <div class="card modal">
+      <h2 class="modal-title" id="modal-title">新任务</h2>
+
+      <div class="modal-field">
+        <label class="modal-label" for="modal-task-title">任务名称</label>
+        <input class="modal-input input" id="modal-task-title" autocomplete="off" />
+      </div>
+
+      <div class="modal-field" id="field-quadrant">
+        <span class="modal-label" id="modal-quadrant-label">重要紧急程度</span>
+        <div class="quadrant-selector" id="modal-quadrant" role="radiogroup" aria-labelledby="modal-quadrant-label">
+          <button type="button" class="q-option selected btn" data-q="do" role="radio" aria-checked="true" data-variant="ghost"><span class="q-option-dot" aria-hidden="true"></span>重要紧急</button>
+          <button type="button" class="q-option btn" data-q="delegate" role="radio" aria-checked="false" tabindex="-1" data-variant="ghost"><span class="q-option-dot" aria-hidden="true"></span>不重要紧急</button>
+          <button type="button" class="q-option btn" data-q="plan" role="radio" aria-checked="false" tabindex="-1" data-variant="ghost"><span class="q-option-dot" aria-hidden="true"></span>重要不紧急</button>
+          <button type="button" class="q-option btn" data-q="eliminate" role="radio" aria-checked="false" tabindex="-1" data-variant="ghost"><span class="q-option-dot" aria-hidden="true"></span>不重要不紧急</button>
+        </div>
+      </div>
+
+      <div class="modal-field modal-field-row">
+        <div class="modal-field-col">
+          <label class="modal-label" for="modal-start-date">开始日期（可选）</label>
+          <input type="text" class="modal-input wp-trigger input" id="modal-start-date" readonly />
+        </div>
+        <div class="modal-field-col">
+          <label class="modal-label" for="modal-deadline">截止日期（可选）</label>
+          <input type="text" class="modal-input wp-trigger input" id="modal-deadline" readonly />
+        </div>
+      </div>
+
+      <div class="modal-field" id="field-subtasks">
+        <label class="modal-label" for="modal-subtasks">子任务（每行一个，中期目标适用）</label>
+        <textarea class="modal-input textarea" id="modal-subtasks" rows="3"></textarea>
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label" for="modal-notes">备注</label>
+        <textarea class="modal-input textarea" id="modal-notes" rows="2"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-del btn" id="modal-delete" hidden data-variant="destructive">删除</button>
+        <div class="modal-spacer"></div>
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="modal-cancel" data-variant="outline">取消</button>
+        <button type="button" class="modal-btn modal-btn-save btn" id="modal-save" data-variant="primary">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== Goal Modal ========== -->
+  <dialog class="modal-dialog" id="goal-modal" aria-labelledby="goal-modal-title">
+    <div class="card modal">
+      <h2 class="modal-title" id="goal-modal-title">长期愿景</h2>
+      <div class="modal-field">
+        <label class="modal-label" for="goal-title">目标</label>
+        <input class="modal-input input" id="goal-title" autocomplete="off" />
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="goal-notes">描述</label>
+        <textarea class="modal-input textarea" id="goal-notes" rows="3"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-del btn" id="goal-delete" hidden data-variant="destructive">删除</button>
+        <div class="modal-spacer"></div>
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="goal-cancel" data-variant="outline">取消</button>
+        <button type="button" class="modal-btn modal-btn-save btn" id="goal-save" data-variant="primary">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal-dialog" id="tb-templates-modal" aria-labelledby="tb-templates-title">
+    <div class="tb-modal tb-templates-modal">
+      <h2 class="modal-title" id="tb-templates-title">自定义模板</h2>
+      <div class="tb-templates-list" id="tb-templates-list" role="group" aria-label="自定义模板" hidden></div>
+      <div class="tb-template-create">
+        <input class="modal-input input" id="tb-template-name" maxlength="24" aria-label="自定义模板名称" autocomplete="off" />
+        <button type="button" class="modal-btn modal-btn-save btn" id="tb-template-add" aria-label="添加自定义模板" data-variant="primary">+</button>
+      </div>
+      <div class="modal-actions">
+        <div class="modal-spacer"></div>
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="tb-templates-close" data-variant="outline">完成</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== Time Block Modal (实际排程与自定义列) ========== -->
+  <dialog class="modal-dialog" id="tb-modal" aria-labelledby="tb-modal-title">
+    <div class="card tb-modal">
+      <div class="tb-modal-head">
+        <h2 class="modal-title" id="tb-modal-title">添加安排</h2>
+        <div class="tb-step-settings" id="tb-step-settings">
+          <button type="button" class="tb-step-btn btn" id="tb-step-toggle" title="设置时间精度" aria-label="设置时间精度" aria-expanded="false" data-variant="ghost">
+            <svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#qls-icon-settings" /></svg>
+          </button>
+          <div class="tb-step-popover" id="tb-step-popover" role="group" aria-label="时间精度（分钟）" hidden>
+            <div class="tb-step-title">时间精度/min</div>
+            <div class="tb-step-grid">
+              <button type="button" class="tb-step-opt btn" data-step="1" data-variant="ghost">1</button>
+              <button type="button" class="tb-step-opt btn" data-step="2" data-variant="ghost">2</button>
+              <button type="button" class="tb-step-opt btn" data-step="3" data-variant="ghost">3</button>
+              <button type="button" class="tb-step-opt btn" data-step="4" data-variant="ghost">4</button>
+              <button type="button" class="tb-step-opt active btn" data-step="5" data-variant="ghost">5</button>
+              <button type="button" class="tb-step-opt btn" data-step="6" data-variant="ghost">6</button>
+              <button type="button" class="tb-step-opt btn" data-step="10" data-variant="ghost">10</button>
+              <button type="button" class="tb-step-opt btn" data-step="12" data-variant="ghost">12</button>
+              <button type="button" class="tb-step-opt btn" data-step="15" data-variant="ghost">15</button>
+              <button type="button" class="tb-step-opt btn" data-step="20" data-variant="ghost">20</button>
+              <button type="button" class="tb-step-opt btn" data-step="30" data-variant="ghost">30</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="tb-block-label">名称</label>
+        <input class="modal-input input" id="tb-block-label" autocomplete="off" />
+      </div>
+      <div class="modal-field modal-field-row">
+        <div class="modal-field-col-date">
+          <label class="modal-label" for="tb-block-date">日期</label>
+          <input type="text" class="modal-input modal-input-center wp-trigger input" id="tb-block-date" readonly />
+          <input type="text" class="modal-input modal-input-ideal input" id="tb-block-ideal-label" value="默认" readonly hidden aria-label="自定义模板名称" />
+        </div>
+        <div class="modal-field-col">
+          <label class="modal-label" for="tb-block-start">开始</label>
+          <input type="text" class="modal-input modal-input-center wp-trigger input" id="tb-block-start" value="09:00" readonly />
+        </div>
+        <div class="modal-field-col">
+          <label class="modal-label" for="tb-block-end">结束</label>
+          <input type="text" class="modal-input modal-input-center wp-trigger input" id="tb-block-end" value="10:00" readonly />
+        </div>
+      </div>
+      <div class="modal-field">
+        <span class="modal-label" id="tb-block-colors-label">分类</span>
+        <div class="tb-color-row" id="tb-block-colors" aria-labelledby="tb-block-colors-label"></div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="tb-block-notes">备注</label>
+        <textarea class="modal-input textarea" id="tb-block-notes" rows="2"></textarea>
+      </div>
+
+      <label class="tb-series-sync" id="tb-series-sync-option" hidden>
+        <input type="checkbox" id="tb-series-sync" />
+        同步到此日期及之后的关联时间块
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-del btn" id="tb-block-delete" hidden data-variant="destructive">删除</button>
+        <button type="button" class="modal-btn modal-btn-missed btn" id="tb-block-missed" aria-pressed="false" hidden data-variant="ghost">遗漏</button>
+        <div class="modal-spacer"></div>
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="tb-block-cancel" data-variant="outline">取消</button>
+        <button type="button" class="modal-btn modal-btn-save btn" id="tb-block-save" data-variant="primary">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== Time Block Series Delete Modal (跨日/多日系列删除确认) ========== -->
+  <dialog class="modal-dialog" id="tb-del-modal" aria-labelledby="tb-del-modal-title">
+    <div class="tb-modal tb-del-modal">
+      <h2 class="modal-title" id="tb-del-modal-title">删除时间块</h2>
+      <div class="tb-del-scopes" id="tb-del-scopes" role="radiogroup" aria-label="删除范围">
+        <button type="button" class="tb-del-scope-btn selected btn" data-del-scope="single" role="radio" aria-checked="true" data-variant="ghost">仅当天</button>
+        <button type="button" class="tb-del-scope-btn btn" data-del-scope="following" role="radio" aria-checked="false" data-variant="ghost">当天及以后</button>
+        <button type="button" class="tb-del-scope-btn btn" data-del-scope="all" role="radio" aria-checked="false" data-variant="ghost">全部</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="tb-del-cancel" data-variant="outline">取消</button>
+        <div class="modal-spacer"></div>
+        <button type="button" class="modal-btn modal-btn-del btn" id="tb-del-confirm" data-variant="destructive">删除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal-dialog" id="ip-history-modal" aria-labelledby="ip-history-title">
+    <div class="modal ip-history-panel">
+      <header class="ip-history-heading">
+        <h2 id="ip-history-title">历史任务</h2>
+        <div class="ip-history-dates">
+          <button type="button" class="btn" id="ip-history-prev" data-variant="ghost" data-size="icon" aria-label="前一天">
+            <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-chevron-left" /></svg>
+          </button>
+          <button type="button" class="btn" id="ip-history-date" data-variant="outline" aria-haspopup="dialog" title="选择历史日期">
+            <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-calendar" /></svg>
+            <span class="ip-date-full"></span>
+            <span class="ip-date-compact" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn" id="ip-history-next" data-variant="ghost" data-size="icon" aria-label="后一天">
+            <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-chevron-right" /></svg>
+          </button>
+        </div>
+        <button type="button" class="btn" id="ip-history-close" data-variant="ghost" data-size="icon" aria-label="关闭历史">
+          <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-close" /></svg>
+        </button>
+      </header>
+      <div id="ip-history-list">
+        <p class="workspace-caption" hidden>这一天没有已结束的任务</p>
+        <div id="ip-history-items"></div>
+      </div>
+    </div>
+    <div id="ip-mood-menu" class="ip-mood-menu" popover="manual" role="group" aria-label="选择任务心情" hidden></div>
+  </dialog>
+
+  <dialog class="modal-dialog" id="ip-task-detail-modal" aria-labelledby="ip-task-detail-title">
+    <div class="modal ip-task-detail-panel">
+      <header class="ip-task-detail-heading">
+        <h2 id="ip-task-detail-title">计时详情</h2>
+        <button type="button" class="btn" id="ip-task-detail-close" data-variant="ghost" data-size="icon" aria-label="关闭计时详情">
+          <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-close" /></svg>
+        </button>
+      </header>
+      <div id="ip-task-detail-body">
+        <div class="ip-task-detail">
+          <div class="ip-task-detail-task">
+            <span class="ip-task-dot" aria-hidden="true"></span>
+            <span class="ip-card-title"></span>
+            <span class="ip-timer-digits" role="timer" aria-label="总时长"></span>
+          </div>
+          <ol class="ip-segments" aria-label="分段明细"></ol>
+        </div>
+        <footer class="ip-actions modal-actions"></footer>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== 计时任务与计时源共用表单 ========== -->
+  <dialog class="modal-dialog" id="ip-add-modal" aria-labelledby="ip-add-modal-title">
+    <div class="card tb-modal">
+      <h2 class="modal-title" id="ip-add-modal-title">添加进行中任务</h2>
+      <div class="modal-field">
+        <label class="modal-label" for="ip-task-title">任务名称</label>
+        <input class="modal-input input" id="ip-task-title" autocomplete="off" />
+      </div>
+      <div class="modal-field">
+        <div class="tb-tag-picker-grid">
+          <div class="tb-tag-label-wrap">
+            <span class="modal-label" id="ip-color-label">分类 / 标签</span>
+            <span id="ip-tag-error" class="tb-tag-error-tip" role="alert">请在搜索框输入新标签名称后添加</span>
+          </div>
+          <div class="tb-tag-search-group">
+            <div class="tb-tag-search-box">
+              <img src="MAERS-Schedule/ui/search.svg" width="12" height="12" class="icon-mono tb-tag-search-icon" alt="" />
+              <input type="text" id="ip-tag-search" class="tb-tag-search-input input" aria-label="搜索标签" placeholder="搜索标签" autocomplete="off" />
+            </div>
+            <button type="button" id="ip-tag-add-btn" class="tb-tag-add-btn btn" title="直接添加当前输入的标签并同步至 QL" aria-label="添加新标签" data-variant="ghost">
+              <img src="MAERS-Schedule/ui/add.svg" width="10" height="10" class="icon-mono" alt="" />
+            </button>
+          </div>
+
+          <div class="tb-color-row" id="ip-color-swatches" aria-labelledby="ip-color-label"></div>
+          <div id="ip-tag-suggestions" class="tb-tag-suggestions" aria-label="标签建议"></div>
+        </div>
+      </div>
+      <div class="modal-field">
+        <span class="modal-label" id="ip-task-tags-label">关联标签(可选)</span>
+        <div class="tb-tag-suggestions" id="ip-task-tags" role="group" aria-labelledby="ip-task-tags-label"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn btn" id="ip-add-source" data-variant="ghost">添加为源</button>
+        <button type="button" class="modal-btn btn" id="ip-settle-delete" data-variant="destructive" hidden>删除</button>
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="ip-add-cancel" data-variant="outline">取消</button>
+        <button type="button" class="modal-btn modal-btn-save btn" id="ip-add-save" data-variant="primary">开始计时</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== 调整历史任务时长 ========== -->
+  <dialog class="modal-dialog" id="ip-settle-modal" aria-labelledby="ip-settle-modal-title">
+    <div class="card modal">
+      <h2 class="modal-title" id="ip-settle-modal-title">调整时长</h2>
+      <div class="modal-field">
+        <div class="ip-settle-seg-list" id="ip-settle-segments"></div>
+        <button type="button" class="ip-settle-add-seg btn" id="ip-settle-add-seg" data-variant="outline">+ 新增时间段</button>
+      </div>
+
+      <div class="modal-field ip-settle-total-row">
+        <label class="ip-settle-total-label" id="ip-settle-total-label" for="ip-settle-total">总时长</label>
+        <button type="button" class="btn wp-trigger ip-settle-total-button" id="ip-settle-total" data-variant="outline"
+          aria-haspopup="dialog" aria-labelledby="ip-settle-total-label ip-settle-total" title="选择总时长"></button>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-cancel btn" id="ip-settle-cancel" data-variant="outline">取消</button>
+        <button type="button" class="modal-btn modal-btn-save btn" id="ip-settle-save" data-variant="primary">计入量化</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal-dialog" id="food-editor-dialog" aria-labelledby="food-editor-title">
+    <div class="food-editor-panel">
+      <header class="food-editor-heading">
+        <h2 id="food-editor-title">添加食物</h2>
+        <button type="button" class="btn" id="food-editor-close" data-variant="ghost" data-size="icon" aria-label="关闭饮食编辑"><svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-close" /></svg></button>
+      </header>
+      <form id="food-editor-form" novalidate>
+        <label class="food-editor-field" for="food-editor-name">食物名称<input class="input" type="text" id="food-editor-name" autocomplete="off" /></label>
+        <div class="food-nutrient-fields">
+          <label class="food-editor-field" for="food-editor-carb">碳水 (g)<input class="input" type="number" id="food-editor-carb" min="0" step="0.1" inputmode="decimal" /></label>
+          <label class="food-editor-field" for="food-editor-protein">蛋白质 (g)<input class="input" type="number" id="food-editor-protein" min="0" step="0.1" inputmode="decimal" /></label>
+          <label class="food-editor-field" for="food-editor-fat">脂肪 (g)<input class="input" type="number" id="food-editor-fat" min="0" step="0.1" inputmode="decimal" /></label>
+          <label class="food-editor-field" for="food-editor-cal">热量 (kcal)<input class="input" type="number" id="food-editor-cal" min="0" step="1" inputmode="decimal" /></label>
+        </div>
+        <footer class="food-editor-footer">
+          <button type="button" class="btn food-editor-delete" id="food-editor-delete" data-variant="destructive" hidden>删除</button>
+          <div class="food-editor-actions">
+            <button type="button" class="btn" id="food-editor-cancel" data-variant="outline">取消</button>
+            <button type="submit" class="btn" id="food-editor-save" data-variant="primary">完成</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ====== 标签库 ====== -->
+  <dialog id="time-detail-overlay" class="td-dialog" aria-labelledby="td-overlay-title">
+    <div class="td-header">
+      <button type="button" id="td-back" class="td-back-btn btn" data-variant="ghost">‹ 返回</button>
+      <h2 class="td-title-row" id="td-overlay-title">标签库</h2>
+    </div>
+    <div class="td-tag-selector" id="td-tag-selector"></div>
+  </dialog>
+
+  <dialog id="tag-editor-dialog" class="modal-dialog" aria-labelledby="tag-editor-title">
+    <form id="tag-editor-form" class="tb-modal tag-editor-panel">
+      <h2 id="tag-editor-title" class="modal-title">编辑标签</h2>
+      <div class="modal-field">
+        <label class="modal-label" for="tag-editor-name">标签名称</label>
+        <input id="tag-editor-name" class="modal-input input" type="text" autocomplete="off" />
+      </div>
+      <div class="modal-field">
+        <span class="modal-label" id="tag-editor-category-label">所属分类</span>
+        <div class="tb-color-row" id="tag-editor-category" aria-labelledby="tag-editor-category-label"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn modal-btn" id="tag-editor-delete" data-variant="destructive">删除</button>
+        <div class="modal-spacer"></div>
+        <button type="button" class="btn modal-btn" id="tag-editor-cancel" data-variant="outline">取消</button>
+        <button type="submit" class="btn modal-btn" id="tag-editor-save" data-variant="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ====== 期望面板 ====== -->
+  <dialog class="exp-dialog" id="exp-overlay" aria-labelledby="exp-title">
+    <div class="exp-panel">
+      <div class="exp-header">
+        <h2 class="exp-title" id="exp-title">期望</h2>
+        <button type="button" class="exp-close btn" id="exp-close" aria-label="关闭" data-variant="ghost" data-size="icon">
+          <svg class="ui-icon" aria-hidden="true"><use href="#qls-icon-close" /></svg>
+        </button>
+      </div>
+      <div id="exp-body"></div>
+      <div class="exp-footer">
+        <button type="button" class="exp-cancel btn" id="exp-cancel" data-variant="ghost">取消</button>
+        <button type="button" class="exp-save-btn btn" id="exp-save" data-variant="primary">保存期望</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input type="file" id="qls-import-file" accept=".json,application/json" hidden />
+  <div class="tb-detail-tip" id="tb-detail-tip" role="tooltip" hidden></div>
+  <div id="chart-tip" class="chart-tip" aria-hidden="true" hidden></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
+  <script type="module" src="common/js/app-entry.js"></script>
+</body>
+</html>

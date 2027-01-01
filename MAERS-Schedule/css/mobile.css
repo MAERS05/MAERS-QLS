@@ -1,0 +1,156 @@
+/**
+ * MAERS Schedule — 移动端响应式与触控体验样式表 (mobile.css)
+ * 独立提取，专门适配 <= 768px 手机与平板屏幕
+ */
+
+@media (max-width: 768px) {
+  /* 任务条目移动端自适应（允许横向滑动显露删除与纵向列表滚动） */
+  .task-item {
+    padding: 10px;
+    min-height: 44px;
+    touch-action: pan-x pan-y;
+    align-items: center;
+  }
+
+  .task-check {
+    width: 36px;
+    height: 44px;
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+
+  .task-title {
+    font-size: 0.88rem;
+  }
+
+  /* 移动端无 hover，任务操作按钮需常显且具备足够触控热区 */
+  .task-item .task-actions {
+    opacity: 1;
+    gap: 4px;
+  }
+
+  /* 时间轴 (Timeline) 移动端自适应 */
+  .view-switch .btn { min-height: 39px; padding-inline: 8px; }
+
+  #view-timeline { grid-template-rows: max-content; }
+  .timeline-sort-btn { min-height: 44px; max-width: 100%; }
+  .timeline-section { margin-bottom: 0; }
+  .timeline-header { padding-inline: 0; }
+  .timeline-list { padding-inline-end: 0; }
+
+  .goal-card,
+  .vision-card {
+    padding: 12px 14px;
+    touch-action: pan-x pan-y;
+  }
+
+  .quadrant-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .quadrant-header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* 移动端目标日期上下紧凑双行右对齐，留出充足左侧标题空间 */
+  .goal-dates {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+
+  /* 移动端始终显示卡片的操作按钮与拖拽手柄 */
+  .goal-card .quadrant-header-right .drag-handle,
+  .vision-card .quadrant-header-right .drag-handle {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 移动端拖拽专职手柄：扩大点击与滑动触控热区，屏蔽浏览器原生滚动争抢，固定于最右侧 */
+  .drag-handle {
+    width: 36px;
+    height: 44px;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .goal-subtask {
+    min-height: 44px;
+    padding: 5px 0;
+    font-size: 0.82rem;
+  }
+
+  /* 居中弹窗在窄屏保留四周留白及内部滚动。 */
+  .modal,
+  .tb-modal {
+    padding: 18px 16px 20px;
+    max-height: calc(100dvh - 28px);
+  }
+
+  .modal-title {
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+  }
+
+  .modal-input {
+    font-size: 16px; /* 防止 iOS Safari 自动缩放页面 */
+    padding: 10px 12px;
+  }
+
+  #tb-block-date,
+  #tb-block-start,
+  #tb-block-end {
+    font-size: 0.86rem;
+    padding: 10px 6px;
+    text-align: center;
+  }
+
+  .modal-actions {
+    margin-top: 20px;
+    gap: 8px;
+  }
+
+  .modal-btn {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    min-height: 44px;
+  }
+
+  .q-option {
+    padding: 9px 6px;
+    font-size: 0.78rem;
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 360px) {
+  .timeline-header, .timeline-title { gap: 4px; }
+  .timeline-title { font-size: .94rem; }
+  .timeline-count { padding-inline: 5px; }
+  .timeline-sort-btn { padding-inline: 8px; gap: 4px; font-size: .8rem; }
+}
+
+/* 触屏设备取消悬浮位移粘滞 */
+@media (hover: none) {
+  .header-icon-btn:hover,
+  .timeline-sort-btn:hover,
+  .timeline-inline-add:hover,
+  .ip-btn:hover,
+  .tb-nav-btn:hover,
+  .modal-btn:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,67 @@
+/* Mobile tag library and expectation dialogs. */
+@media (max-width: 768px) {
+  /* 标签库弹窗移动端适配 */
+  .td-dialog {
+    padding: 0 14px;
+  }
+
+  .td-header {
+    padding: 14px 0 12px;
+  }
+
+  .td-bar-item {
+    grid-template-columns: var(--rank-label-width, 88px) minmax(0, 1fr) minmax(56px, max-content);
+    gap: 4px 8px;
+  }
+
+  .td-bar-name {
+    font-size: 0.8rem;
+  }
+
+  .td-bar-value {
+    font-size: 0.7rem;
+  }
+
+  .exp-header {
+    padding: 14px 16px;
+  }
+
+  .exp-section {
+    padding: 12px 14px;
+  }
+
+  .exp-footer {
+    padding: 12px 16px;
+  }
+
+  .exp-food-header,
+  .exp-food-row {
+    grid-template-columns: minmax(0, 1fr) repeat(4, min(42px, 12vw)) 24px;
+  }
+
+  .exp-food-header span:first-child { padding-inline-start: 4px; }
+
+  .exp-food-del {
+    width: 24px;
+    height: 24px;
+    font-size: 1rem;
+  }
+
+  .exp-fi {
+    font-size: 0.78rem;
+    padding: 7px 4px;
+  }
+
+  .exp-mood-row {
+    gap: 6px;
+  }
+
+  .exp-mood-btn {
+    min-width: 0;
+    padding: 8px 4px;
+  }
+}
+
+@media (max-width: 550px) {
+  .exp-diet-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
